@@ -38,6 +38,7 @@ public class GuardService extends Service implements SensorEventListener {
     private Boolean wasNear;
     private long armedAt, knownAt;
     private boolean waiting;
+    private long lookedAt;
     private Rect knownBox;
     private String knownName;
     private ConnectivityManager.NetworkCallback net;
@@ -267,10 +268,12 @@ public class GuardService extends Service implements SensorEventListener {
         }
         final int total = faces.size(), look = looking, cnt = n;
         final boolean appr = approaching;
-        final String who = Store.b(this, "showName") ? names.trim() : "";
+        final String who = Store.b(this, "showOwner") ? names.trim() : "";
         main.post(new Runnable() { public void run() {
             if (me != GuardService.this || !scanning) return;
-            if (Store.b(GuardService.this, "island") && (Store.i(GuardService.this, "islandMode") == 0 || total > 0))
+            if (look > 0) lookedAt = System.currentTimeMillis();
+            // son bakıştan sonra 2 sn açık kalır, yanıp sönmesin
+            if (Store.b(GuardService.this, "island") && (Store.i(GuardService.this, "islandShow") == 1 || threat || System.currentTimeMillis() - lookedAt < 2000))
                 overlays.island(total, look, threat || cnt > 0, who);
             else overlays.hideIsland();
             if (appr) { overlays.toastBanner("⚠️ Biri yaklaşıyor", 2500); buzz(); }

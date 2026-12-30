@@ -67,7 +67,7 @@ public final class Defs {
         sw(K, "lock", "Ekranı kilitle", "Cihaz yöneticisi gerekir", false);
         h(K, "Kamera adası");
         sw(K, "island", "Kamera adası göstergesi", "Ön kameranın çevresinde canlı durum", true);
-        ch(K, "islandMode", "Görünme şekli", null, 0, "Her zaman", "Yalnızca biri varsa");
+        ch(K, "islandShow", "Ada ne zaman açılsın", null, 0, "Biri ekrana bakınca açılsın", "Sürekli açık kalsın");
         sl(K, "islandY", "Dikey konum", null, 6, 0, 80);
         sl(K, "islandW", "Genişlik", null, 130, 90, 300);
         sl(K, "islandH", "Yükseklik", null, 34, 24, 60);
@@ -81,7 +81,7 @@ public final class Defs {
 
         String Y = "yuzler";
         ch(Y, "match", "Tanıma sıkılığı", "Sıkı: yabancıyı sahip sanma ihtimali azalır", 1, "Rahat", "Dengeli", "Sıkı");
-        sw(Y, "showName", "Tanınan kişinin adını göster", "Kamera adasında", true);
+        sw(Y, "showOwner", "Tanınan kişinin adını göster", "Kamera adasında \"✓ Ben\" gibi yazar", false);
 
         String T = "gorunum";
         h(T, "Koyu tema");
