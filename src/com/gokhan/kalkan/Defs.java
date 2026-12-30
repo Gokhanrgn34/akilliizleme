@@ -47,7 +47,11 @@ public final class Defs {
         ch(K, "vibType", "Titreşim tipi", null, 1, "Kısa", "Çift", "Uzun", "SOS");
         sw(K, "sound", "Uyarı sesi", null, false);
         ch(K, "soundType", "Ses tipi", null, 0, "Bip", "Çift bip", "Alarm");
-        sw(K, "peekPhoto", "Bakanın fotoğrafını kaydet", "Kayıtlar sayfasında görünür", false);
+        sw(K, "peekPhoto", "Bakanın fotoğrafını kaydet", "Kayıtlar sayfasında görünür", true);
+        sw(K, "peekVideo", "Bakanın videosunu kaydet", "Kayıt sürerken tarama kısa süre durur", true);
+        sw(K, "peekSound", "Bakan videosunda ses de olsun", "Başkalarının sesini kaydetmek yasal sorun doğurabilir", false);
+        sl(K, "peekSec", "Bakan videosu süresi (sn)", null, 6, 3, 30);
+        sw(K, "gallery", "Galeriye de kaydet", "Fotoğraf ve videolar GizlilikKalkani albümünde", true);
         sw(K, "peekMail", "Bakanı e-postayla gönder", "Fotoğraf kaydı da açık olmalı", false);
         h(K, "Gizleme eylemleri");
         ch(K, "cover", "Ekran örtüsü", "Tehlikede ekrana ne olsun", 1, "Hiçbiri", "Üst kısmı kapat (bildirim alanı)", "Tüm ekranı kapat", "Karartma filtresi", "Sahte boş ekran (siyah)");
@@ -80,6 +84,8 @@ public final class Defs {
         sw(Y, "showName", "Tanınan kişinin adını göster", "Kamera adasında", true);
 
         String T = "gorunum";
+        h(T, "Koyu tema");
+        sw(T, "autoDark", "Telefon koyu moddaysa koyu tema", "Açıkken aşağıdaki seçim yerine Koyu tema kullanılır", false);
         h(T, "Yazı ve kartlar");
         sl(T, "fontPct", "Yazı boyutu (%)", null, 100, 80, 140);
         sl(T, "corner", "Köşe yuvarlaklığı", null, 18, 0, 32);

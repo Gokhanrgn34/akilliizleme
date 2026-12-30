@@ -37,6 +37,7 @@ public class GuardService extends Service implements SensorEventListener {
     private float[] baseAcc;
     private Boolean wasNear;
     private long armedAt, knownAt;
+    private boolean waiting;
     private Rect knownBox;
     private String knownName;
     private ConnectivityManager.NetworkCallback net;
@@ -254,14 +255,15 @@ public class GuardService extends Service implements SensorEventListener {
         final boolean activate = !threat && n > 0 && threatSince > 0 && now - threatSince >= Store.i(this, "delayMs") * 100L;
         final boolean clear = threat && n == 0 && now - lastThreat >= Store.i(this, "clearSec") * 1000L;
 
-        if ((activate || (threat && n > 0)) && Store.b(this, "peekPhoto") && now - lastPeekShot > 30000) {
+        boolean wantVideo = Store.b(this, "peekVideo") && granted(android.Manifest.permission.CAMERA);
+        if ((activate || (threat && n > 0)) && (Store.b(this, "peekPhoto") || wantVideo) && now - lastPeekShot > 60000) {
             lastPeekShot = now;
             Mat c = m.clone();
             for (FaceEngine.Face f : faces) Imgproc.rectangle(c, f.box.tl(), f.box.br(), f.name != null ? new Scalar(0, 200, 0) : new Scalar(0, 0, 255), 3);
             File d = Store.newEvent(this, "Ekrana bakıldı", faces.size() + " yüz, " + looking + " yabancı bakıyor");
-            Cam.save(c, new File(d, "bakan.jpg"));
+            if (Store.b(this, "peekPhoto")) Cam.save(c, new File(d, "bakan.jpg"));
             c.release();
-            if (Store.b(this, "peekMail")) Mail.queue(this, d);
+            if (wantVideo) recordPeek(d); else finishPeek(d);
         }
         final int total = faces.size(), look = looking, cnt = n;
         final boolean appr = approaching;
@@ -283,6 +285,24 @@ public class GuardService extends Service implements SensorEventListener {
         double w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x), h = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
         if (w <= 0 || h <= 0) return 0;
         return w * h / (a.area() + b.area() - w * h);
+    }
+
+    private void finishPeek(File d) {
+        Gallery.export(this, d);
+        if (Store.b(this, "peekMail")) Mail.queue(this, d);
+    }
+    /** Uyarı ekranda kalırken kamera kare akışından video kaydına geçer. */
+    private void recordPeek(final File d) {
+        busy = true;
+        bg.postDelayed(new Runnable() { public void run() {
+            scanning = false;
+            boolean sound = Store.b(GuardService.this, "peekSound") && granted(android.Manifest.permission.RECORD_AUDIO);
+            cam.video(new File(d, "video.mp4"), Store.i(GuardService.this, "peekSec"), sound, new Runnable() { public void run() {
+                busy = false;
+                finishPeek(d);
+                refresh();
+            }});
+        }}, 400);
     }
 
     private String bannerText(int n, int looking) {
@@ -334,8 +354,16 @@ public class GuardService extends Service implements SensorEventListener {
     // ---------------- Hırsız kaydı ----------------
     public void capture(final String reason, final boolean media) {
         if (me != this) return;
-        bg.post(new Runnable() { public void run() {
-            if (busy) return;
+        bg.post(new Runnable() {
+            private boolean queued;
+            public void run() {
+            if (me != GuardService.this) return;
+            if (busy) {
+                if (!queued) { if (waiting) return; queued = waiting = true; }
+                bg.postDelayed(this, 2000);
+                return;
+            }
+            if (queued) waiting = false;
             busy = true;
             scanning = false;
             cam.close();
@@ -351,6 +379,7 @@ public class GuardService extends Service implements SensorEventListener {
                 if (ll != null) getSystemService(LocationManager.class).removeUpdates(ll);
                 Store.append(new File(dir, "bilgi.txt"), "\n" + Info.location(GuardService.this, loc[0]));
                 busy = false;
+                Gallery.export(GuardService.this, dir);
                 Mail.queue(GuardService.this, dir);
                 w.release();
                 refresh();
@@ -362,7 +391,7 @@ public class GuardService extends Service implements SensorEventListener {
                 steps.add(new Runnable() { public void run() { cam.photo(true, new File(dir, "on.jpg"), next); } });
             if (camOk && Store.b(GuardService.this, "capBack"))
                 steps.add(new Runnable() { public void run() { cam.photo(false, new File(dir, "arka.jpg"), next); } });
-            if (video) steps.add(new Runnable() { public void run() { cam.video(new File(dir, "video.mp4"), sec, next); } });
+            if (video) steps.add(new Runnable() { public void run() { cam.video(new File(dir, "video.mp4"), sec, true, next); } });
             else if (media && micOk && Store.b(GuardService.this, "capAudio"))
                 steps.add(new Runnable() { public void run() { audio(new File(dir, "ses.m4a"), sec, next); } });
             if (ll != null) steps.add(new Runnable() { public void run() { bg.postDelayed(next, loc[0] == null ? 12000 : 10); } });

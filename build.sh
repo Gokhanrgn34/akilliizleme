@@ -32,6 +32,6 @@ dalvik-exchange --dex --min-sdk-version=28 --output="$W/o/classes.dex" "$W/o/cls
 (cd "$W/o" && cp base.apk u.apk && zip -q -j u.apk classes.dex && cd apk && zip -q -r ../u.apk lib)
 zipalign -f -p 4 "$W/o/u.apk" "$W/o/a.apk"
 mkdir -p apk
-apksigner sign --ks "$KEYSTORE" --ks-pass pass:"$KSPASS" --min-sdk-version 28 --v2-signing-enabled true --v4-signing-enabled false --out apk/GizlilikKalkani.apk "$W/o/a.apk"
+apksigner sign --ks "$KEYSTORE" --ks-pass pass:"$KSPASS" --min-sdk-version 29 --v2-signing-enabled true --v4-signing-enabled false --out apk/GizlilikKalkani.apk "$W/o/a.apk"
 apksigner verify apk/GizlilikKalkani.apk
 ls -lh apk/GizlilikKalkani.apk

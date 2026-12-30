@@ -32,6 +32,9 @@ public class EnrollActivity extends Activity {
         preview = new ImageView(this);
         preview.setScaleX(-1);
         root.addView(preview, new LinearLayout.LayoutParams(-1, 0, 1));
+        TextView sign = Ui.text(this, Ui.SIGN, 12, Ui.dim(this));
+        sign.setGravity(Gravity.CENTER);
+        root.addView(sign);
         setContentView(root);
     }
 

@@ -1,6 +1,6 @@
 # Akıllı Gizlilik Kalkanı
 
-**APK:** https://github.com/Gokhanrgn34/akilliizleme/raw/main/apk/GizlilikKalkani.apk (Android 9+, arm64)
+**APK:** https://github.com/Gokhanrgn34/akilliizleme/raw/main/apk/GizlilikKalkani.apk (Android 10+, arm64)
 
 ## Özellikler
 - Ön kamerayla yüz bulma (YuNet) ve yüz tanıma (SFace), tamamen cihazda
@@ -9,7 +9,9 @@
 - Ön kamera çevresinde canlı "kamera adası"
 - Yanlış şifrede ön/arka fotoğraf, sesli video veya ses, konum, şarj, ağ bilgisi
 - Hareket / şarjdan çıkarma / cep alarmı, kayıp modu, SIM değişimi, mesajla komut
-- SMTP ile e-posta, olay kayıtları, uygulama PIN'i, 12 tema
+- SMTP ile e-posta, olay kayıtları, galeriye kayıt, şifreli yedek/geri yükleme, uygulama PIN'i, koyu tema dahil 13 tema
+
+Bu uygulama Gökhan Ergün tarafından yapılmıştır.
 
 ## İlk kurulum
 1. APK'yı kurun, İzinler sekmesindekileri sırayla verin.

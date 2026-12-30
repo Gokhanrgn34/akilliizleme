@@ -129,7 +129,7 @@ public class Cam {
         } catch (Exception e) { android.util.Log.e("Kalkan", "foto", e); end.run(); }
     }
 
-    public void video(final File out, int sec, final Runnable done) {
+    public void video(final File out, int sec, boolean sound, final Runnable done) {
         close();
         final boolean[] finished = {false};
         final Runnable end = new Runnable() { public void run() {
@@ -139,12 +139,12 @@ public class Cam {
         try {
             String id = find(CameraCharacteristics.LENS_FACING_FRONT);
             mr = new MediaRecorder();
-            mr.setAudioSource(MediaRecorder.AudioSource.MIC);
+            if (sound) mr.setAudioSource(MediaRecorder.AudioSource.MIC);
             mr.setVideoSource(MediaRecorder.VideoSource.SURFACE);
             mr.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
             mr.setOutputFile(out.getAbsolutePath());
             mr.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
-            mr.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+            if (sound) mr.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
             mr.setVideoSize(640, 480);
             mr.setVideoFrameRate(24);
             mr.setVideoEncodingBitRate(1000000);

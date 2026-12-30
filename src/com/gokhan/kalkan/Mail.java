@@ -49,7 +49,7 @@ public final class Mail {
         String subject = "Gizlilik Kalkanı: " + info.split("\n")[0];
         File[] files = dir.listFiles();
         boolean attach = Store.b(c, "mailAttach") && (!Store.b(c, "mailWifi") || wifi(c));
-        send(c, subject, info, attach ? files : new File[0]);
+        send(c, subject, info + "\n\n— " + Ui.SIGN, attach ? files : new File[0]);
     }
 
     public static void send(Context c, String subject, String body, File[] files) throws Exception {

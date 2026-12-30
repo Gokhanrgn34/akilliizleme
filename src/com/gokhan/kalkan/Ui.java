@@ -12,7 +12,8 @@ import android.widget.*;
 /** Temalar ve ortak arayüz parçaları. */
 public final class Ui {
     private Ui() {}
-    public static final String[] THEMES = {"Gece Mavisi", "AMOLED Siyah", "Açık", "Zümrüt", "Mor Neon", "Kızıl Alarm", "Altın", "Okyanus", "Gül", "Matrix", "Gri Titanyum", "Gün Batımı"};
+    public static final String[] THEMES = {"Gece Mavisi", "AMOLED Siyah", "Açık", "Zümrüt", "Mor Neon", "Kızıl Alarm", "Altın", "Okyanus", "Gül", "Matrix", "Gri Titanyum", "Gün Batımı", "Koyu"};
+    public static final String SIGN = "Bu uygulama Gökhan Ergün tarafından yapılmıştır";
     // arka plan, kart, yazı, soluk yazı, vurgu
     private static final int[][] C = {
             {0xFF0B1020, 0xFF17203A, 0xFFF1F5F9, 0xFF94A3B8, 0xFF38BDF8},
@@ -26,15 +27,21 @@ public final class Ui {
             {0xFFFFF1F5, 0xFFFFFFFF, 0xFF4A0E22, 0xFF9D6072, 0xFFE11D72},
             {0xFF000800, 0xFF031603, 0xFFCCFFCC, 0xFF5FAF5F, 0xFF00E640},
             {0xFF1C1E22, 0xFF2A2D33, 0xFFF3F4F6, 0xFFA8ADB7, 0xFFCBD5E1},
-            {0xFF1F0F1A, 0xFF35182A, 0xFFFFF7ED, 0xFFD9A8A0, 0xFFFB923C}};
+            {0xFF1F0F1A, 0xFF35182A, 0xFFFFF7ED, 0xFFD9A8A0, 0xFFFB923C},
+            {0xFF121212, 0xFF1E1E1E, 0xFFE6E6E6, 0xFF9A9A9A, 0xFF8AB4F8}};
 
-    private static int[] t(Context c) { return C[Math.max(0, Math.min(C.length - 1, Store.i(c, "theme")))]; }
+    private static int index(Context c) {
+        boolean night = (c.getResources().getConfiguration().uiMode & 0x30) == 0x20;
+        if (Store.b(c, "autoDark") && night) return C.length - 1;
+        return Math.max(0, Math.min(C.length - 1, Store.i(c, "theme")));
+    }
+    private static int[] t(Context c) { return C[index(c)]; }
     public static int bg(Context c) { return t(c)[0]; }
     public static int card(Context c) { return t(c)[1]; }
     public static int fg(Context c) { return t(c)[2]; }
     public static int dim(Context c) { return t(c)[3]; }
     public static int accent(Context c) { return t(c)[4]; }
-    public static boolean light(Context c) { return Store.i(c, "theme") == 2 || Store.i(c, "theme") == 8; }
+    public static boolean light(Context c) { return index(c) == 2 || index(c) == 8; }
     public static int dp(Context c, int v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
 
     public static GradientDrawable round(Context c, int color) {

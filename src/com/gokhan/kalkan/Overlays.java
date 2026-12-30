@@ -71,7 +71,7 @@ public class Overlays {
             t.setTextSize(18);
             t.setTextColor(Color.WHITE);
             t.setBackgroundColor(mode == 4 ? Color.BLACK : 0xFF0B1020);
-            if (mode != 4) t.setText(Store.s(c, "coverText") + "\n\n(kapatmak için basılı tutun)");
+            if (mode != 4) t.setText(Store.s(c, "coverText") + "\n\n(kapatmak için basılı tutun)\n\n" + Ui.SIGN);
             t.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) {
                 if (GuardService.me != null) GuardService.me.pause(30);
                 return true;

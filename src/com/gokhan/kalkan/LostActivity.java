@@ -39,6 +39,10 @@ public class LostActivity extends Activity {
                 AdminReceiver.wrong(LostActivity.this, "Kayıp ekranında yanlış PIN");
             }
         }});
+        TextView sign = Ui.text(this, Ui.SIGN, 12, 0xCCFFFFFF);
+        sign.setGravity(Gravity.CENTER);
+        sign.setPadding(0, p, 0, 0);
+        l.addView(sign);
         setContentView(l);
     }
     @Override public void onBackPressed() {}

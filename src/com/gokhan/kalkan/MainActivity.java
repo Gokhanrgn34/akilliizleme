@@ -17,7 +17,7 @@ import org.json.JSONArray;
 
 public class MainActivity extends Activity {
     private static final String[][] TABS = {{"panel", "Panel"}, {"kalkan", "Kalkan"}, {"yuzler", "Yüzler"}, {"guvenlik", "Güvenlik"},
-            {"eposta", "E-posta"}, {"kayit", "Kayıtlar"}, {"izin", "İzinler"}, {"gorunum", "Görünüm"}};
+            {"eposta", "E-posta"}, {"kayit", "Kayıtlar"}, {"izin", "İzinler"}, {"gorunum", "Görünüm"}, {"yedek", "Yedek"}};
     private String page = "panel";
     private LinearLayout body;
     private ScrollView scroll;
@@ -30,12 +30,30 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         if (b != null) page = b.getString("page", "panel");
         build();
+        if (b == null) splash();
+    }
+    private void splash() {
+        final LinearLayout s = Ui.col(this);
+        s.setGravity(Gravity.CENTER);
+        s.setBackgroundColor(Ui.bg(this));
+        s.setClickable(true);
+        String[] lines = {"🛡️", "Akıllı Gizlilik Kalkanı", Ui.SIGN};
+        int[] size = {64, 22, 15};
+        for (int i = 0; i < 3; i++) {
+            TextView t = Ui.text(this, lines[i], size[i], i == 2 ? Ui.accent(this) : Ui.fg(this));
+            t.setGravity(Gravity.CENTER);
+            t.setPadding(40, 16, 40, 16);
+            s.addView(t);
+        }
+        addContentView(s, new ViewGroup.LayoutParams(-1, -1));
+        h.postDelayed(new Runnable() { public void run() { ((ViewGroup) s.getParent()).removeView(s); } }, 1800);
     }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putString("page", page); }
     @Override protected void onStop() { super.onStop(); leftAt = SystemClock.elapsedRealtime(); }
 
     @Override protected void onResume() {
         super.onResume();
+        if (picking) { picking = false; leftAt = 0; }
         if (leftAt > 0 && SystemClock.elapsedRealtime() - leftAt > 30000) unlocked = false;
         if (!unlocked && Store.secret(this, "pin").length() > 0) askPin(); else unlocked = true;
         if (unlocked) afterUnlock();
@@ -58,7 +76,7 @@ public class MainActivity extends Activity {
         body.setVisibility(View.INVISIBLE);
         final EditText e = Ui.input(this, "", true);
         e.setTextColor(0xFF888888);
-        final AlertDialog d = new AlertDialog.Builder(this).setTitle("Uygulama PIN'i").setView(e).setCancelable(false)
+        final AlertDialog d = new AlertDialog.Builder(this).setTitle("Uygulama PIN'i").setMessage(Ui.SIGN).setView(e).setCancelable(false)
                 .setPositiveButton("Aç", null).setNegativeButton("Çık", null).create();
         d.setOnShowListener(new DialogInterface.OnShowListener() { public void onShow(DialogInterface x) {
             d.getButton(-1).setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
@@ -114,7 +132,12 @@ public class MainActivity extends Activity {
         else if (page.equals("kayit")) events();
         else if (page.equals("izin")) perms();
         else if (page.equals("gorunum")) themes();
+        else if (page.equals("yedek")) backup();
         settings(page);
+        TextView sign = Ui.text(this, "✍️ " + Ui.SIGN, 12, Ui.dim(this));
+        sign.setGravity(Gravity.CENTER);
+        sign.setPadding(0, Ui.dp(this, 24), 0, 0);
+        body.addView(sign);
     }
 
     // ---------------- Panel ----------------
@@ -412,6 +435,49 @@ public class MainActivity extends Activity {
             h.postDelayed(new Runnable() { public void run() { GuardService.start(MainActivity.this); } }, 500);
         }
         render();
+    }
+
+    // ---------------- Yedek ----------------
+    private static final int SAVE = 10, LOAD = 11;
+    private boolean picking;
+    private void backup() {
+        LinearLayout c = Ui.cardBox(this, body);
+        c.addView(Ui.text(this, "Güncellemede ayarlarınız kendiliğinden kalır. Yedek; uygulamayı silerseniz veya telefon değiştirirseniz gerekir. Ayarlar, kayıtlı yüzler, PIN ve e-posta şifresi, belirlediğiniz parolayla şifrelenir. Olay kayıtları yedeğe girmez.", 13, Ui.dim(this)));
+        Ui.button(this, c, "💾 Yedekle", true, new Runnable() { public void run() {
+            picking = true;
+            startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, "GizlilikKalkani.yedek"), SAVE);
+        }});
+        Ui.button(this, c, "📂 Yedekten geri yükle", false, new Runnable() { public void run() {
+            picking = true;
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), LOAD);
+        }});
+    }
+    @Override protected void onActivityResult(final int req, int res, Intent data) {
+        if (res != RESULT_OK || data == null || (req != SAVE && req != LOAD)) return;
+        final Uri uri = data.getData();
+        final EditText e = Ui.input(this, "", true);
+        e.setTextColor(0xFF888888);
+        e.setHint("En az 6 karakter");
+        new AlertDialog.Builder(this).setTitle(req == SAVE ? "Yedek parolası belirleyin" : "Yedek parolası").setView(e)
+                .setPositiveButton("Tamam", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                    String pass = e.getText().toString();
+                    try {
+                        if (req == SAVE) {
+                            if (pass.length() < 6) { Ui.toast(MainActivity.this, "Parola kısa, yedek alınmadı. Tekrar deneyin."); return; }
+                            Backup.save(MainActivity.this, uri, pass);
+                            Ui.toast(MainActivity.this, "Yedek alındı ✓");
+                        } else {
+                            Backup.load(MainActivity.this, uri, pass);
+                            GuardService g = GuardService.me;
+                            if (g != null) g.reload();
+                            build(); render();
+                            Ui.toast(MainActivity.this, "Geri yüklendi ✓");
+                        }
+                    } catch (Exception x) {
+                        Ui.toast(MainActivity.this, req == SAVE ? "Yedek alınamadı" : "Geri yüklenemedi: parola yanlış veya dosya bozuk");
+                    }
+                }}).setNegativeButton("Vazgeç", null).show();
     }
 
     // ---------------- Görünüm ----------------

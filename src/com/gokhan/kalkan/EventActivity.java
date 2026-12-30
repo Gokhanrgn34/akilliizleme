@@ -66,6 +66,7 @@ public class EventActivity extends Activity {
             Ui.toast(EventActivity.this, "Gönderime alındı");
         }});
         Ui.button(this, l, "Sil", false, new Runnable() { public void run() { Store.delete(d); finish(); } });
+        l.addView(Ui.text(this, Ui.SIGN, 12, Ui.dim(this)));
     }
     @Override protected void onDestroy() { super.onDestroy(); if (player != null) player.release(); }
 }
